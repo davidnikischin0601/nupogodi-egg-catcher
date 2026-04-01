@@ -959,6 +959,32 @@ btnStart.addEventListener('click', startGame);
 btnRestart.addEventListener('click', startGame);
 btnMenu.addEventListener('click', goToMenu);
 
+// ─────────────────────────────────────────────
+// TOUCH D-PAD
+// ─────────────────────────────────────────────
+const dpadMap = {
+  'dpad-left':  () => { state.wolfCol = 0; },
+  'dpad-right': () => { state.wolfCol = 1; },
+  'dpad-up':    () => { state.wolfRow = 0; },
+  'dpad-down':  () => { state.wolfRow = 1; },
+};
+
+Object.entries(dpadMap).forEach(([id, action]) => {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+
+  function trigger(e) {
+    e.preventDefault();
+    if (!screenGame.classList.contains('active')) return;
+    action();
+    btn.classList.add('pressed');
+    setTimeout(() => btn.classList.remove('pressed'), 120);
+  }
+
+  btn.addEventListener('touchstart', trigger, { passive: false });
+  btn.addEventListener('mousedown',  trigger);
+});
+
 // Schwierigkeitsgrad-Buttons
 diffBtns.forEach(btn => {
   btn.addEventListener('click', () => {
