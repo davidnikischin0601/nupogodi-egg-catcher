@@ -375,16 +375,46 @@ body {
   animation: score-pop .3s ease-out forwards;
 }
 
-/* === CREDITS === */
-#credits {
+/* === BOTTOM BAR (Menü-Button + Credits) === */
+#bottom-bar {
   width: var(--game-w);
-  text-align: center;
-  font-size: .68rem;
-  letter-spacing: .08em;
-  color: #3a6a3a;
-  padding: 5px 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
   background: rgba(0,0,0,.3);
   border-top: 1px solid #1a2a1a;
+  gap: 8px;
+}
+
+#btn-to-menu {
+  background: transparent;
+  border: 1px solid #2a5a2a;
+  color: #5a8a5a;
+  font-family: var(--font);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: 3px;
+  white-space: nowrap;
+  transition: all .15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#btn-to-menu:hover, #btn-to-menu:active {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+#credits {
+  flex: 1;
+  text-align: right;
+  font-size: .62rem;
+  letter-spacing: .06em;
+  color: #3a6a3a;
 }
 
 /* === TOUCH D-PAD === */

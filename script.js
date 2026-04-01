@@ -958,6 +958,7 @@ function goToMenu() {
 btnStart.addEventListener('click', startGame);
 btnRestart.addEventListener('click', startGame);
 btnMenu.addEventListener('click', goToMenu);
+document.getElementById('btn-to-menu').addEventListener('click', goToMenu);
 
 // ─────────────────────────────────────────────
 // TOUCH D-PAD
