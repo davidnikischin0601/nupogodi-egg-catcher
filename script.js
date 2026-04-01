@@ -88,14 +88,16 @@ const canvas         = document.getElementById('game-canvas');
 const ctx            = canvas.getContext('2d');
 
 const henLeft        = document.getElementById('hen-left');
+const henCenter      = document.getElementById('hen-center');
 const henRight       = document.getElementById('hen-right');
+const hens           = [henLeft, henCenter, henRight];
 const hudDiff        = document.getElementById('hud-diff');
 const diffBtns       = document.querySelectorAll('.diff-btn');
 
 // ─────────────────────────────────────────────
 // KONSTANTEN
 // ─────────────────────────────────────────────
-const COLS          = 2;         // linke / rechte Spur
+const COLS          = 3;         // linke / mittlere / rechte Spur
 const ROWS          = 2;         // obere / untere Fangzone
 const MAX_LIVES     = 3;
 const CATCH_ZONE_H  = 64;        // Pixel-Höhe der Fangzone (je Reihe)
@@ -167,10 +169,8 @@ function resizeCanvas() {
 // HILFSFUNKTIONEN
 // ─────────────────────────────────────────────
 function getColX(col) {
-  // Mittelpunkt der linken oder rechten Spur
-  return col === 0
-    ? canvas.width * 0.25
-    : canvas.width * 0.75;
+  // Mittelpunkt der jeweiligen Spur (gleichmäßig verteilt)
+  return canvas.width * (col + 0.5) / COLS;
 }
 
 function getRowY(row) {
@@ -212,26 +212,27 @@ function updateHUD() {
 // ─────────────────────────────────────────────
 // EI-VERWALTUNG
 // ─────────────────────────────────────────────
+function animateHen(col) {
+  const hen = hens[col];
+  hen.classList.remove('laying');
+  void hen.offsetWidth;
+  hen.classList.add('laying');
+}
+
 function spawnEgg() {
   const d   = DIFFICULTIES[currentDiff];
-  const col = Math.random() < 0.5 ? 0 : 1;
+  const col = Math.floor(Math.random() * COLS); // 0, 1 oder 2
 
   state.eggs.push({ col, x: getColX(col), y: 0, broken: false, brokenT: 0 });
+  animateHen(col);
 
-  // Henne animieren
-  (col === 0 ? henLeft : henRight).classList.remove('laying');
-  void (col === 0 ? henLeft : henRight).offsetWidth;
-  (col === 0 ? henLeft : henRight).classList.add('laying');
-
-  // Auf Schwer: Zufällig zweites Ei aus der anderen Spalte – versetzt (nie gleiche Höhe)
+  // Auf Schwer: zweites Ei aus einer anderen Spur – versetzt (nie gleiche Höhe)
   if (d.doubleChance > 0 && Math.random() < d.doubleChance) {
-    const col2   = 1 - col;
-    const yStart = -(50 + Math.random() * 90); // 50–140px hinter dem ersten Ei
+    const others = [0, 1, 2].filter(c => c !== col);
+    const col2   = others[Math.floor(Math.random() * others.length)];
+    const yStart = -(50 + Math.random() * 90);
     state.eggs.push({ col: col2, x: getColX(col2), y: yStart, broken: false, brokenT: 0 });
-    const hen2 = col2 === 0 ? henLeft : henRight;
-    hen2.classList.remove('laying');
-    void hen2.offsetWidth;
-    hen2.classList.add('laying');
+    animateHen(col2);
   }
 }
 
@@ -354,25 +355,28 @@ function updateParticles() {
 function drawBackground() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Spurtrennlinie
+  // Spurtrennlinien (2 Linien für 3 Spuren)
   ctx.strokeStyle = C_LANE_LINE;
   ctx.lineWidth   = 2;
   ctx.setLineDash([8, 8]);
-  ctx.beginPath();
-  ctx.moveTo(canvas.width / 2, 0);
-  ctx.lineTo(canvas.width / 2, canvas.height);
-  ctx.stroke();
+  for (let i = 1; i < COLS; i++) {
+    const lx = canvas.width * i / COLS;
+    ctx.beginPath();
+    ctx.moveTo(lx, 0);
+    ctx.lineTo(lx, canvas.height);
+    ctx.stroke();
+  }
   ctx.setLineDash([]);
 
-  // Fangzonen-Markierungen
+  // Fangzonen-Markierungen (je Spur)
   ctx.strokeStyle = 'rgba(57,255,20,.08)';
   ctx.lineWidth   = 1;
-  // Obere Zone
-  ctx.strokeRect(4, 0, canvas.width / 2 - 8, CATCH_ZONE_H);
-  ctx.strokeRect(canvas.width / 2 + 4, 0, canvas.width / 2 - 8, CATCH_ZONE_H);
-  // Untere Zone
-  ctx.strokeRect(4, canvas.height - CATCH_ZONE_H, canvas.width / 2 - 8, CATCH_ZONE_H);
-  ctx.strokeRect(canvas.width / 2 + 4, canvas.height - CATCH_ZONE_H, canvas.width / 2 - 8, CATCH_ZONE_H);
+  const laneW = canvas.width / COLS;
+  for (let i = 0; i < COLS; i++) {
+    const lx = i * laneW;
+    ctx.strokeRect(lx + 4, 0, laneW - 8, CATCH_ZONE_H);
+    ctx.strokeRect(lx + 4, canvas.height - CATCH_ZONE_H, laneW - 8, CATCH_ZONE_H);
+  }
 }
 
 function drawEggs() {
@@ -874,13 +878,13 @@ document.addEventListener('keydown', e => {
     case 'a':
     case 'A':
       e.preventDefault();
-      state.wolfCol = 0;
+      state.wolfCol = Math.max(0, state.wolfCol - 1);
       break;
     case 'ArrowRight':
     case 'd':
     case 'D':
       e.preventDefault();
-      state.wolfCol = 1;
+      state.wolfCol = Math.min(COLS - 1, state.wolfCol + 1);
       break;
     case 'ArrowUp':
     case 'w':
@@ -964,8 +968,8 @@ document.getElementById('btn-to-menu').addEventListener('click', goToMenu);
 // TOUCH D-PAD
 // ─────────────────────────────────────────────
 const dpadMap = {
-  'dpad-left':  () => { state.wolfCol = 0; },
-  'dpad-right': () => { state.wolfCol = 1; },
+  'dpad-left':  () => { state.wolfCol = Math.max(0, state.wolfCol - 1); },
+  'dpad-right': () => { state.wolfCol = Math.min(COLS - 1, state.wolfCol + 1); },
   'dpad-up':    () => { state.wolfRow = 0; },
   'dpad-down':  () => { state.wolfRow = 1; },
 };
