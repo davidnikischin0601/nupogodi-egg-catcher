@@ -375,6 +375,18 @@ body {
   animation: score-pop .3s ease-out forwards;
 }
 
+/* === CREDITS === */
+#credits {
+  width: var(--game-w);
+  text-align: center;
+  font-size: .68rem;
+  letter-spacing: .08em;
+  color: #3a6a3a;
+  padding: 5px 0 4px;
+  background: rgba(0,0,0,.3);
+  border-top: 1px solid #1a2a1a;
+}
+
 /* === TOUCH D-PAD === */
 #dpad {
   display: flex;
