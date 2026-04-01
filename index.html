@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nu, Pogodi! – Eierfang</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- STARTBILDSCHIRM -->
+  <div id="screen-start" class="screen active">
+    <div class="crt-overlay"></div>
+    <h1 class="title">НУ, ПОГОДИ!</h1>
+    <p class="subtitle">Egg Catcher</p>
+    <div class="wolf-logo">🐺</div>
+    <p class="instructions">
+      Fange alle Eier mit dem Wolf!<br/>
+      <span class="key">← →</span> Seite wechseln &nbsp;
+      <span class="key">↑ ↓</span> Reihe wechseln<br/>
+      <span class="key">P</span> Pause
+    </p>
+    <div id="highscore-display" class="highscore-label"></div>
+
+    <!-- Schwierigkeitsgrad-Auswahl -->
+    <div class="diff-label">SCHWIERIGKEIT</div>
+    <div id="difficulty-selector">
+      <button class="diff-btn" data-diff="easy">LEICHT</button>
+      <button class="diff-btn active" data-diff="medium">MITTEL</button>
+      <button class="diff-btn" data-diff="hard">SCHWER</button>
+    </div>
+
+    <button id="btn-start" class="btn">SPIEL STARTEN</button>
+  </div>
+
+  <!-- SPIELFELD -->
+  <div id="screen-game" class="screen">
+    <div class="crt-overlay"></div>
+
+    <div id="hud">
+      <div class="hud-item">
+        <span class="hud-label">PUNKTE</span>
+        <span id="score">0</span>
+      </div>
+      <div class="hud-item center-hud">
+        <span class="hud-label">LEBEN</span>
+        <span id="lives">❤️ ❤️ ❤️</span>
+        <span id="hud-diff" class="medium">MITTEL</span>
+      </div>
+      <div class="hud-item right">
+        <span class="hud-label">HIGHSCORE</span>
+        <span id="hiscore">0</span>
+      </div>
+    </div>
+
+    <!-- Spielbereich: 2 Spalten, 2 Reihen -->
+    <div id="game-area">
+      <!-- Hühner oben (Ei-Quellen) -->
+      <div class="hen-row">
+        <div class="hen" id="hen-left">🐔</div>
+        <div class="hen" id="hen-right">🐔</div>
+      </div>
+
+      <!-- Fallbereich mit Canvas -->
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Boden -->
+      <div id="floor">
+        <div class="floor-cell" id="floor-left"></div>
+        <div class="floor-cell" id="floor-right"></div>
+      </div>
+    </div>
+
+    <!-- Pause-Banner -->
+    <div id="pause-banner" class="hidden">⏸ PAUSE – P zum Fortfahren</div>
+  </div>
+
+  <!-- GAME-OVER BILDSCHIRM -->
+  <div id="screen-gameover" class="screen">
+    <div class="crt-overlay"></div>
+    <h2 class="title">GAME OVER</h2>
+    <div class="wolf-sad">🐺💔</div>
+    <p class="go-score-label">Deine Punkte:</p>
+    <p id="final-score" class="go-score">0</p>
+    <p id="new-highscore-msg" class="new-hs hidden">🏆 Neuer Highscore!</p>
+    <button id="btn-restart" class="btn">NOCHMAL</button>
+    <button id="btn-menu" class="btn btn-secondary">HAUPTMENÜ</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
