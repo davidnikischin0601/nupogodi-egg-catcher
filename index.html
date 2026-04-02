@@ -3,21 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nu, Pogodi! – Eierfang</title>
+  <title>Eierfang! – Das Ei-Fang-Spiel</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
+  <!-- PASSWORT-GATE (Fullscreen, vor dem TV) -->
+  <div id="pw-gate">
+    <div class="pw-gate-inner">
+      <div class="pw-gate-icon">🔒</div>
+      <h1 class="pw-gate-title">EIERFANG!</h1>
+      <p class="pw-gate-sub">PRIVATES SPIEL – ZUGANG GESPERRT</p>
+      <div class="pw-input-wrap">
+        <input id="pw-input" class="pw-input" type="password"
+               placeholder="Passwort eingeben" autocomplete="off" maxlength="32" />
+      </div>
+      <button id="pw-btn" class="btn">EINLOGGEN</button>
+      <p id="pw-error" class="pw-error hidden">✖ FALSCHES PASSWORT</p>
+    </div>
+  </div>
+
+  <div class="tv-body" id="tv-body" style="display:none">
+    <!-- Antennen -->
+    <div class="tv-antennas">
+      <div class="tv-antenna tv-antenna-l"></div>
+      <div class="tv-antenna tv-antenna-r"></div>
+    </div>
+
+    <!-- Bildschirm-Rahmen -->
+    <div class="tv-bezel">
+
   <!-- STARTBILDSCHIRM -->
   <div id="screen-start" class="screen active">
     <div class="crt-overlay"></div>
-    <h1 class="title">НУ, ПОГОДИ!</h1>
+    <h1 class="title">EIERFANG!</h1>
     <p class="subtitle">Egg Catcher</p>
     <div class="wolf-logo">🐺</div>
     <p class="instructions">
       Fange alle Eier mit dem Wolf!<br/>
-      <span class="key">← →</span> Seite wechseln &nbsp;
-      <span class="key">↑ ↓</span> Reihe wechseln<br/>
+      <span class="key">← →</span> Spur wechseln &nbsp;
       <span class="key">P</span> Pause
     </p>
     <div id="highscore-display" class="highscore-label"></div>
@@ -75,15 +99,9 @@
     <!-- Touch D-Pad (Handy-Steuerung) -->
     <div id="dpad">
       <div class="dpad-row">
-        <button class="dpad-btn" id="dpad-up">▲</button>
-      </div>
-      <div class="dpad-row">
         <button class="dpad-btn" id="dpad-left">◀</button>
         <div class="dpad-center"></div>
         <button class="dpad-btn" id="dpad-right">▶</button>
-      </div>
-      <div class="dpad-row">
-        <button class="dpad-btn" id="dpad-down">▼</button>
       </div>
     </div>
 
@@ -107,6 +125,23 @@
     <button id="btn-restart" class="btn">NOCHMAL</button>
     <button id="btn-menu" class="btn btn-secondary">HAUPTMENÜ</button>
   </div>
+
+    </div><!-- /.tv-bezel -->
+
+    <!-- Bedienfeld -->
+    <div class="tv-panel">
+      <span class="tv-brand">РЕКОРД</span>
+      <div class="tv-knobs">
+        <div class="tv-knob"></div>
+        <div class="tv-knob"></div>
+        <div class="tv-knob tv-knob-lg"></div>
+      </div>
+      <div class="tv-vents">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+  </div><!-- /.tv-body -->
 
   <script src="script.js"></script>
 </body>

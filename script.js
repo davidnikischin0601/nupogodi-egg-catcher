@@ -1,5 +1,5 @@
 /**
- * Nu, Pogodi! – Eierfang
+ * Eierfang! – Das Ei-Fang-Spiel
  * Vanilla JS / Canvas – keine Bibliotheken
  */
 
@@ -193,11 +193,11 @@ function spawnInterval() {
 // HIGHSCORE
 // ─────────────────────────────────────────────
 function loadHighscore() {
-  return parseInt(localStorage.getItem('nupogodi_hs') || '0', 10);
+  return parseInt(localStorage.getItem('eierfang_hs') || '0', 10);
 }
 
 function saveHighscore(s) {
-  localStorage.setItem('nupogodi_hs', String(s));
+  localStorage.setItem('eierfang_hs', String(s));
 }
 
 function updateHUD() {
@@ -612,7 +612,7 @@ function drawWolf() {
 }
 
 // ─────────────────────────────────────────────
-// HASE (Nu-Pogodi-Hase)
+// HASE
 // ─────────────────────────────────────────────
 function updateRabbit() {
   if (rabbit.mood === 'happy') {
@@ -671,14 +671,14 @@ function drawRabbit() {
   ctx.fillStyle = '#e8e8e8';
   fillRoundRect(ctx, -W / 2, -H / 2 + 18, W, H - 18, 8);
 
-  // Gestreiftes Hemd (rot/weiß – klassisch Nu-Pogodi-Hase)
+  // Gestreiftes Hemd (blau/weiß)
   ctx.save();
   ctx.beginPath();
   fillRoundRect(ctx, -W / 2, -H / 2 + 18, W, H - 18, 8);
   ctx.clip();
   for (let s = 0; s < 5; s++) {
     if (s % 2 === 0) {
-      ctx.fillStyle = 'rgba(210,30,30,0.85)';
+      ctx.fillStyle = 'rgba(30,90,210,0.85)';
       ctx.fillRect(-W / 2, -H / 2 + 18 + s * 7, W, 7);
     }
   }
@@ -752,7 +752,7 @@ function drawRabbit() {
   ctx.lineCap = 'round';
   if (mood === 'dancing') {
     // Weit offener Lachmund
-    ctx.fillStyle = '#cc2222';
+    ctx.fillStyle = '#993311';
     ctx.beginPath();
     ctx.ellipse(0, -H / 2 + 17, 5, 4, 0, 0, Math.PI);
     ctx.fill();
@@ -957,6 +957,39 @@ function goToMenu() {
 }
 
 // ─────────────────────────────────────────────
+// PASSWORT-SCHUTZ
+// ─────────────────────────────────────────────
+const pwGate  = document.getElementById('pw-gate');
+const tvBody  = document.getElementById('tv-body');
+const pwInput = document.getElementById('pw-input');
+const pwBtn   = document.getElementById('pw-btn');
+const pwError = document.getElementById('pw-error');
+
+function unlockApp() {
+  sessionStorage.setItem('ef_auth', '1');
+  pwGate.style.display = 'none';
+  tvBody.style.display = '';
+  const hs = loadHighscore();
+  hiscoreDisplay.textContent = hs > 0 ? `Highscore: ${hs}` : '';
+}
+
+function checkPassword() {
+  if (pwInput.value.trim() === 'Davi0601') {
+    unlockApp();
+  } else {
+    pwError.classList.remove('hidden');
+    pwError.style.animation = 'none';
+    void pwError.offsetWidth;
+    pwError.style.animation = '';
+    pwInput.value = '';
+    pwInput.focus();
+  }
+}
+
+pwBtn.addEventListener('click', checkPassword);
+pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+
+// ─────────────────────────────────────────────
 // EVENT LISTENER
 // ─────────────────────────────────────────────
 btnStart.addEventListener('click', startGame);
@@ -1008,7 +1041,11 @@ window.addEventListener('resize', () => {
 // INIT
 // ─────────────────────────────────────────────
 (function init() {
-  const hs = loadHighscore();
-  hiscoreDisplay.textContent = hs > 0 ? `Highscore: ${hs}` : '';
-  showScreen(screenStart);
+  if (sessionStorage.getItem('ef_auth') === '1') {
+    // Session noch gültig → direkt freischalten
+    unlockApp();
+  } else {
+    // Passwort-Gate anzeigen, TV versteckt lassen
+    setTimeout(() => pwInput.focus(), 100);
+  }
 })();
